@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Processos — Revisão Processual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #47BAE8;
+    --brand-dark: #2a9fd6;
+    --brand-pale: #e8f7fd;
+    --brand-mid: #b8e4f5;
+    --ink: #0d1f2d;
+    --ink-60: #5a7080;
+    --ink-30: #b2c4ce;
+    --ink-10: #e8eef2;
+    --surface: #f4f8fb;
+    --white: #ffffff;
+    --sidebar-w: 260px;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(13,31,45,0.06), 0 1px 2px rgba(13,31,45,0.04);
+    --shadow-md: 0 4px 16px rgba(13,31,45,0.08), 0 1px 4px rgba(13,31,45,0.06);
+    --shadow-lg: 0 12px 40px rgba(13,31,45,0.12), 0 4px 12px rgba(13,31,45,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP HEADER ── */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    background: #0d2a3d;
+    border-bottom: none;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    gap: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .logo-img {
+    height: 36px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 4px;
+  }
+
+  .header-subtitle {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .header-spacer { flex: 1; }
+
+  .search-wrap {
+    position: relative;
+    width: 260px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255,255,255,0.45);
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 38px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 0 12px 0 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .search-input::placeholder { color: rgba(255,255,255,0.35); }
+  .search-input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(71,186,232,0.25);
+    background: rgba(255,255,255,0.15);
+  }
+
+  .stats-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(71,186,232,0.15);
+    border: 1px solid rgba(71,186,232,0.35);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brand);
+    font-family: 'Sora', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    margin-top: 64px;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 64px);
+    background: var(--white);
+    border-right: 1px solid var(--ink-10);
+    overflow-y: auto;
+    padding: 20px 0 40px;
+    z-index: 50;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--ink-10); border-radius: 4px; }
+
+  .sidebar-section-label {
+    font-family: 'Sora', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-30);
+    padding: 16px 20px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border-left: 3px solid transparent;
+    color: var(--ink-60);
+    font-size: 13.5px;
+    font-weight: 400;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .nav-item.active {
+    background: var(--brand-pale);
+    color: var(--brand-dark);
+    border-left-color: var(--brand);
+    font-weight: 500;
+  }
+
+  .nav-item .nav-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--ink-10);
+    color: var(--ink-60);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Sora', sans-serif;
+    border-radius: 10px;
+    padding: 1px 7px;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .nav-item.active .nav-badge {
+    background: var(--brand-mid);
+    color: var(--brand-dark);
+  }
+
+  .nav-all {
+    margin: 8px 12px 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Sora', sans-serif;
+    transition: background 0.15s;
+    border: none;
+    outline: none;
+  }
+
+  .nav-all:hover { background: var(--ink-60); }
+  .nav-all svg { width: 16px; height: 16px; opacity: 0.8; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 32px 36px 60px;
+    min-width: 0;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.10s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.20s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.30s; }
+  .section:nth-child(7) { animation-delay: 0.35s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--ink-10);
+  }
+
+  .section-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--brand-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-icon svg {
+    width: 20px;
+    height: 20px;
+    color: var(--brand);
+  }
+
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .section-count {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-60);
+    background: var(--ink-10);
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-family: 'Sora', sans-serif;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1.5px solid var(--ink-10);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--brand);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--brand-mid);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    letter-spacing: -0.1px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.18s;
+    border: none;
+    outline: none;
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-pop {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .btn-pop:hover {
+    background: var(--brand-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(71,186,232,0.3);
+  }
+
+  .btn-flux {
+    background: var(--brand);
+    color: var(--white);
+  }
+
+  .btn-flux:hover {
+    background: var(--brand-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(71,186,232,0.35);
+  }
+
+  .badge-no-flux {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 400;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink-10);
+    color: var(--ink-30);
+    border: 1.5px dashed var(--ink-10);
+  }
+
+  .badge-no-flux svg { width: 13px; height: 13px; }
+
+  /* ── HIDDEN ── */
+  .hidden { display: none !important; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px 16px 40px; }
+    .search-wrap { width: 180px; }
+    .stats-pill { display: none; }
+    .header-subtitle { display: none; }
+    .header-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo" onclick="showAll()">
+    <img class="logo-img" src="data:image/png;base64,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" alt="Logo">
+  </div>
+  <div class="header-divider"></div>
+  <span class="header-subtitle">Portal de Processos</span>
+  <div class="header-spacer"></div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="7" cy="7" r="4.5"/>
+      <path d="M10.5 10.5l3 3" stroke-linecap="round"/>
+    </svg>
+    <input class="search-input" type="text" placeholder="Buscar processo..." id="searchInput" oninput="onSearch(this.value)">
+  </div>
+  <div class="stats-pill">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+      <circle cx="6" cy="6" r="5" fill-opacity="0.3"/>
+      <circle cx="6" cy="6" r="2.5"/>
+    </svg>
+    <span id="statsText">29 processos</span>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <button class="nav-all" onclick="showAll()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="1" y="1" width="6" height="6" rx="1"/>
+        <rect x="9" y="1" width="6" height="6" rx="1"/>
+        <rect x="1" y="9" width="6" height="6" rx="1"/>
+        <rect x="9" y="9" width="6" height="6" rx="1"/>
+      </svg>
+      Todos os Processos
+    </button>
+
+    <div class="sidebar-section-label">Categorias</div>
+
+    <div class="nav-item" id="nav-revisao" onclick="filterCategory('revisao')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M10 2L2 6v8l8 4 8-4V6z" stroke-linejoin="round"/>
+        <path d="M2 6l8 4 8-4" stroke-linejoin="round"/>
+        <path d="M10 10v10" stroke-linecap="round"/>
+      </svg>
+      Revisão Processual
+      <span class="nav-badge">5</span>
+    </div>
+
+    <div class="nav-item" id="nav-atendimento" onclick="filterCategory('atendimento')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M17 12a7 7 0 01-12 4.9L2 18l1.1-3A7 7 0 1117 12z" stroke-linejoin="round"/>
+      </svg>
+      Atendimento
+      <span class="nav-badge">5</span>
+    </div>
+
+    <div class="nav-item" id="nav-corretores" onclick="filterCategory('corretores')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="8" cy="7" r="3"/>
+        <path d="M2 17c0-3.3 2.7-6 6-6" stroke-linecap="round"/>
+        <circle cx="15" cy="13" r="3"/>
+        <path d="M12 17h6" stroke-linecap="round"/>
+      </svg>
+      Atend. de Corretores
+      <span class="nav-badge">2</span>
+    </div>
+
+    <div class="nav-item" id="nav-operacional" onclick="filterCategory('operacional')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="10" cy="10" r="7"/>
+        <path d="M10 6v4l3 2" stroke-linecap="round"/>
+      </svg>
+      Operacional
+      <span class="nav-badge">4</span>
+    </div>
+
+    <div class="nav-item" id="nav-preatendimento" onclick="filterCategory('preatendimento')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M4 6h12M4 10h8M4 14h5" stroke-linecap="round"/>
+      </svg>
+      Pré-Atendimento
+      <span class="nav-badge">4</span>
+    </div>
+
+    <div class="nav-item" id="nav-diretoria" onclick="filterCategory('diretoria')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="8" width="5" height="9" rx="1"/>
+        <rect x="8" y="4" width="4" height="13" rx="1"/>
+        <rect x="12" y="11" width="5" height="6" rx="1"/>
+      </svg>
+      Diretoria
+      <span class="nav-badge">6</span>
+    </div>
+
+    <div class="nav-item" id="nav-geral" onclick="filterCategory('geral')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="10" cy="10" r="7"/>
+        <circle cx="10" cy="10" r="3"/>
+        <path d="M10 3v4M10 13v4M3 10h4M13 10h4" stroke-linecap="round"/>
+      </svg>
+      Geral
+      <span class="nav-badge">3</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- REVISÃO PROCESSUAL -->
+    <section class="section" data-category="revisao" id="sec-revisao">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M10 2L2 6v8l8 4 8-4V6z" stroke-linejoin="round"/>
+            <path d="M2 6l8 4 8-4" stroke-linejoin="round"/>
+            <path d="M10 10v10" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Revisão Processual</span>
+          <span class="section-count">5 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="análise de crédito">
+          <div class="card-name">Análise de Crédito</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1_HWogC44e0lFGPg66_SbFHHCYqlSiSeMHJj8Kctrfb4/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+        <div class="card" data-name="simulação de crédito">
+          <div class="card-name">Simulação de Crédito</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1Z_iM9OAIV4ZPUyg7Gg7pufp3jcgXRjvHfbXkDJzLPjI/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/198w0VWjfuyNzIbY5nQIEVzKaVvAVcs09/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="contratação de crédito macro">
+          <div class="card-name">Contratação de Crédito — Macro</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1_HWogC44e0lFGPg66_SbFHHCYqlSiSeMHJj8Kctrfb4/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+        <div class="card" data-name="contratação de crédito parte do imóvel">
+          <div class="card-name">Contratação de Crédito — Parte do Imóvel</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1npnQmCpHuzLQhap4oo6iqPT8PKMySXynqNLKk3PKoks/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1o-BOBAnHcdCpgMsUByxA4FiRhTbKUFGj/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="contratação de crédito parte jurídica">
+          <div class="card-name">Contratação de Crédito — Parte Jurídica</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1cfu3NMpZS1zhvH2WnrTiiKoKoI599uTtLMhS-kLLbWU/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1H_j7eBSEtZmxudcZxlFinPnIDUTiVKCp/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ATENDIMENTO -->
+    <section class="section" data-category="atendimento" id="sec-atendimento">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M17 12a7 7 0 01-12 4.9L2 18l1.1-3A7 7 0 1117 12z" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Atendimento</span>
+          <span class="section-count">5 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="agendamento de assinatura">
+          <div class="card-name">Agendamento de Assinatura</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1M0ikg900QY5B4-d_MveBOGwu0lElOWLkfVUUzJJHcEA/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1B5OBjUGrL6jQkIFp6nm-tJLb1u95vjIZ/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="comunicação de pendências aprovação">
+          <div class="card-name">Comunicação de Pendências / Aprovação</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1EXqOnh3tRMaX1QDZG9eev5YvoJuZ1JVeKweVlAx2WU4/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/18Qtxs7V2PFCo_2jAgeEbFuWK7qhwqUos/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="fluxo de pagamento ao vendedor">
+          <div class="card-name">Fluxo de Pagamento ao Vendedor</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1ktCDkKSfLAhwVgr5upxksN4rx-ZUoHU7ka_0tIZSZQo/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1djtaYZparLfRcM9xcFtMagCcucMI0rLs/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="solicitação de informações dos empreendimentos incorporadoras">
+          <div class="card-name">Solicitação de Informações dos Empreendimentos / Incorporadoras</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1bSsxRbuvRd1wrcuxRlW49wItACy1cJE_eKnLmrun7FI/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1KjaUEmpGSlJ51TgT-6ODcfPZKDJi0IHj/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="solicitação de matrículas">
+          <div class="card-name">Solicitação de Matrículas</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/18Ngm1RPaRkRuWyvIcHoNXq56qyU9CPoTxZ--KqSs278/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1ietkOefpyLRViJVBe1BLMqDOsW3_2hqt/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ATENDIMENTO DE CORRETORES -->
+    <section class="section" data-category="corretores" id="sec-corretores">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="8" cy="7" r="3"/>
+            <path d="M2 17c0-3.3 2.7-6 6-6" stroke-linecap="round"/>
+            <circle cx="15" cy="13" r="3"/>
+            <path d="M12 17h6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Atendimento de Corretores</span>
+          <span class="section-count">2 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="credpremios corretores">
+          <div class="card-name">Credprêmios</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/19KgO33d-4Dyj4wTPyVibYWPjZFQ1cKxtwDblVw3v0vM/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1zfhK48b8WnFyHQz0zeVxHsoSHYz2BGzQ/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="simulações específicas corretores">
+          <div class="card-name">Simulações Específicas</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1X7v5WBJwS-GG4BPYCmeDRC57A5DUsiIAK1UauPytTSU/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1F-wneHz7Hajc83Oj2chVgQshaek4-ajZ/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- OPERACIONAL -->
+    <section class="section" data-category="operacional" id="sec-operacional">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="10" cy="10" r="7"/>
+            <path d="M10 6v4l3 2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Operacional</span>
+          <span class="section-count">4 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="acompanhamento de registro">
+          <div class="card-name">Acompanhamento de Registro</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1uqJC4a6cQhA0OBHvKNOesvuIOYdhREGhUmZfBsurbvw/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1Q-UrnhqWD32nRW1TsLzlmcgyyT0SaWwI/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="comunicação com os bancos operacional">
+          <div class="card-name">Comunicação com os Bancos</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1d4Hf63DfgMVzVIutbTr_eXQ-Ei1m4O3WlEIU6DwYfYk/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+        <div class="card" data-name="login sistemas dos bancos">
+          <div class="card-name">Login — Sistemas dos Bancos</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1vQwIepztM7WMuQeK4sQgwX2nv-vHykFcjsX35AEuWgU/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+        <div class="card" data-name="validação checklist contratação bancos">
+          <div class="card-name">Validação do Checklist de Contratação dos Bancos</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1r4taMhOacngRxmIT3V9mxLHumwRPUAlX8zSOSFSeRDs/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1HNqppVS0egUfD8CxM6p5DfOHD2nIMSIU/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PRÉ-ATENDIMENTO -->
+    <section class="section" data-category="preatendimento" id="sec-preatendimento">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 6h12M4 10h8M4 14h5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Pré-Atendimento</span>
+          <span class="section-count">4 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="acompanhamento dos processos que não deram seguimento">
+          <div class="card-name">Acompanhamento dos Processos que Não Deram Seguimento</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1YNPrfLpFSYM_SM99DP_Xn6WJ31BvlU-vP1L7YUYkHrU/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1-NGzSnuo1wZ9lJEkKXYxszPyJK0--YAP/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="cadastro e atualização de leads">
+          <div class="card-name">Cadastro e Atualização de Leads</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1oWxfi-qbt7TttFLllQfk84mskQI6fpvo0ZcPkeexfgA/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1Wliz5dOMF9vd0A5B9gm_5Lml7G0tSM8q/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="orientação para abordagem dos clientes">
+          <div class="card-name">Orientação para Abordagem dos Clientes</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1JtrL1RMujF_ybfDbBTkdTDGZ32iD0ZPlNCqEKEX-tc8/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1Ewlwgbj3wm-CMycetD1qe141iYqXtlSu/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="recebimento documentação encaminhamento aprovação crédito">
+          <div class="card-name">Recebimento de Documentação e Encaminhamento para Aprovação do Crédito</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1beAym9lZuKl8mT2CGsImRnW47wt21U-u_lBOgcFWVKw/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1fQLvmvgQnJTdikVfjPeKjhVWeoWKd7kn/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DIRETORIA -->
+    <section class="section" data-category="diretoria" id="sec-diretoria">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="8" width="5" height="9" rx="1"/>
+            <rect x="8" y="4" width="4" height="13" rx="1"/>
+            <rect x="12" y="11" width="5" height="6" rx="1"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Diretoria</span>
+          <span class="section-count">6 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="apuração dos indicadores agm diretoria">
+          <div class="card-name">Apuração dos Indicadores AGM</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/11NgdPywKeJHkc0jHz3ph0-ISgLoW37WGolN0o__KOUE/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1KKGQ_EBCuUYbtO5GdqFjVvmzqXj_cDbQ/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="controle produção envio notas fiscais">
+          <div class="card-name">Controle da Produção / Envio das Notas Fiscais</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1-Y0t20bpKxcy2S1nlF2duMxovhhMhXXe1gkp38RAYN4/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1sAOu7SY5SI90s8wntAHUaNB1e5cElyXX/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="credpremios apuração diretoria">
+          <div class="card-name">Credprêmios — Apuração</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1-91x3McgBGH0BkiTsfiusDbnuF2LYhKkPx8IFgcsUrM/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+        <div class="card" data-name="integra diretoria">
+          <div class="card-name">Integra</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1tNNfV8ZI7itaGbbIjrOEuSrN4Yn7L9gJACYXnovn_KA/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/13qBJgz5NYbfvphL9WL_p0FtUp3brzuqL/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="meta apuração esteira faturamento">
+          <div class="card-name">Meta — Apuração da Esteira e do Faturamento</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1ZE_T4GH05ZJzio_qSfrCyn-SfsFta7h_DebQTaMmZkA/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1umuJa0Yyomu4ypmqL0DNK7S6r1TJm-Ag/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="solicitações para o marketing diretoria">
+          <div class="card-name">Solicitações para o Marketing</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1WbJQn5LldFM1_xjEgwfh9EsRKG9M3or6czLzEt9KXDQ/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1tmdXdNrGvKjy22vIUvp-MtXK1Q2u_RyM/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GERAL -->
+    <section class="section" data-category="geral" id="sec-geral">
+      <div class="section-header">
+        <div class="section-icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="10" cy="10" r="7"/>
+            <circle cx="10" cy="10" r="3"/>
+            <path d="M10 3v4M10 13v4M3 10h4M13 10h4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="section-title">Geral</span>
+          <span class="section-count">3 processos</span>
+        </div>
+      </div>
+      <div class="cards-grid">
+
+        <div class="card" data-name="comunicação interna abertura casos salesforce">
+          <div class="card-name">Comunicação Interna via Abertura de Casos do Salesforce</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1vMd4dXWeaPvSuXjzr0zjcgcC6Faq0p3f2ukiIWL_bME/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/12JTMvT64RAYGDr_0czBl2MV39QDp60lq/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="relatórios salesforce geral">
+          <div class="card-name">Relatórios do Salesforce</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/1fLtFsQ28xRQ87mVaHtyAPsUQQUfx0xiovbp6XU_9N34/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <a class="btn btn-flux" href="https://drive.google.com/file/d/1CTKDz9iHUcWAIRZAz0vUOD_Y1vy8VrzC/view?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M8 3l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fluxograma
+            </a>
+          </div>
+        </div>
+
+        <div class="card" data-name="utilização sistema salesforce geral">
+          <div class="card-name">Utilização do Sistema Salesforce</div>
+          <div class="card-actions">
+            <a class="btn btn-pop" href="https://docs.google.com/document/d/105r4NCuPszxOiL1_gZMk9evBIrnHrKUC7F4kNyHfQB0/edit?usp=drive_link" target="_blank" rel="noopener">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 7.5h4M5 10h2.5" stroke-linecap="round"/></svg>
+              POP
+            </a>
+            <span class="badge-no-flux">
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 4v3.5" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="currentColor"/></svg>
+              Sem Fluxograma
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  let currentFilter = 'all';
+
+  function setActiveNav(cat) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    if (cat !== 'all') {
+      const navEl = document.getElementById('nav-' + cat);
+      if (navEl) navEl.classList.add('active');
+    }
+  }
+
+  function filterCategory(cat) {
+    currentFilter = cat;
+    document.getElementById('searchInput').value = '';
+    applyFilters('');
+    setActiveNav(cat);
+    setTimeout(() => {
+      const sec = document.getElementById('sec-' + cat);
+      if (sec) {
+        const top = sec.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }, 50);
+  }
+
+  function showAll() {
+    currentFilter = 'all';
+    document.getElementById('searchInput').value = '';
+    applyFilters('');
+    setActiveNav('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function onSearch(val) {
+    currentFilter = 'all';
+    setActiveNav('all');
+    applyFilters(val.toLowerCase().trim());
+  }
+
+  function applyFilters(search) {
+    let visibleCount = 0;
+
+    document.querySelectorAll('.section').forEach(sec => {
+      const cat = sec.dataset.category;
+      const catMatch = currentFilter === 'all' || currentFilter === cat;
+
+      if (!catMatch) {
+        sec.classList.add('hidden');
+        return;
+      }
+
+      const cards = sec.querySelectorAll('.card');
+      let secVisible = 0;
+
+      cards.forEach(card => {
+        const name = (card.dataset.name || '').toLowerCase();
+        const textMatch = !search || name.includes(search);
+        if (textMatch) {
+          card.classList.remove('hidden');
+          secVisible++;
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      sec.classList.toggle('hidden', secVisible === 0);
+    });
+
+    document.getElementById('statsText').textContent =
+      visibleCount + ' processo' + (visibleCount !== 1 ? 's' : '');
+  }
+</script>
+</body>
+</html>
